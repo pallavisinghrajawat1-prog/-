@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="claude:search" content="BalajiPulse HR is an interactive blue HR information system prototype for Jai Balaji Group. It has role-based dashboards, employee profile, performance review, communication and help desk screens, with a mobile and desktop layout. Similar to an HRIS or SAP employee self-service portal.">
+  <title>BalajiPulse HR — Jai Balaji Group | Unified Plant HRIS</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'Roboto', 'sans-serif'],
+            mono: ['JetBrains Mono', 'Fira Code', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            bluebrand: {
+              50: '#EFF6FF',
+              100: '#DBEAFE',
+              200: '#BFDBFE',
+              300: '#93C5FD',
+              400: '#60A5FA',
+              500: '#3B82F6',
+              600: '#2563EB',
+              700: '#1D4ED8',
+              800: '#1E40AF',
+              900: '#1E3A8A',
+              950: '#172554',
+            },
+            plum: {
+              850: '#0F2340',
+              900: '#0B1A33',
+              950: '#07111F',
+            }
+          },
+          boxShadow: {
+            'blue-glow': '0 10px 30px -5px rgba(37, 99, 235, 0.22)',
+            'card-soft': '0 4px 20px -2px rgba(30, 58, 138, 0.06)',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Custom Scrollbar & Smooth Transitions */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(37, 99, 235, 0.28);
+      border-radius: 9999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(37, 99, 235, 0.5);
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.85); opacity: 0.9; }
+      70% { transform: scale(1.65); opacity: 0; }
+      100% { transform: scale(1.65); opacity: 0; }
+    }
+    .live-dot::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 9999px;
+      background-color: inherit;
+      animation: pulse-ring 2s cubic-bezier(0.215, 0.61, 0.355, 1) infinite;
+    }
+
+    @keyframes fadeSlideUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-view {
+      animation: fadeSlideUp 0.28s ease-out forwards;
+    }
+
+    /* Simple Mode High-Contrast Enhancements for Non-IT Shop-Floor Users (Q23 Fix) */
+    .simple-mode-active button,
+    .simple-mode-active input,
+    .simple-mode-active select {
+      min-height: 48px;
+      font-size: 1.02rem;
+    }
+    .simple-mode-active .card-title {
+      font-size: 1.15rem;
+    }
+  </style>
+</head>
+<body class="bg-[#F4F8FD] text-slate-800 dark:bg-plum-950 dark:text-blue-50 antialiased transition-colors duration-300 selection:bg-blue-500 selection:text-white">
+
+  <!-- Login / Registration / Onboarding overlay -->
+  <div id="auth-root" class="fixed inset-0 z-[60] overflow-y-auto bg-gradient-to-br from-blue-950 via-blue-900 to-blue-700"></div>
+
+  <!-- Toast Notification Banner (Replaces alert() completely) -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 max-w-sm w-full pointer-events-none px-4 sm:px-0"></div>
+
+  <!-- App Shell -->
+  <div class="min-h-screen flex flex-col lg:flex-row">
+
+    <!-- Mobile Sidebar Overlay -->
+    <div id="sidebar-backdrop" onclick="toggleMobileSidebar(false)" class="fixed inset-0 bg-plum-950/60 backdrop-blur-xs z-30 hidden lg:hidden transition-opacity"></div>
+
+    <!-- Left Navigation Sidebar (Scoped to Active Persona) -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-40 h-screen w-72 shrink-0 bg-white dark:bg-plum-900 border-r border-blue-200/80 dark:border-blue-900/40 flex flex-col justify-between transition-transform duration-300 -translate-x-full lg:translate-x-0 shadow-xl lg:shadow-none">
+      
+      <!-- Brand Header -->
+      <div class="p-5 border-b border-blue-100 dark:border-blue-900/40">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center gap-3">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-blue-500 via-indigo-600 to-blue-700 flex items-center justify-center text-white shadow-blue-glow shrink-0">
+              <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4" />
+              </svg>
+            </div>
+            <div>
+              <div class="flex items-center gap-1.5">
+                <span class="font-bold text-lg tracking-tight text-slate-900 dark:text-white">Balaji<span class="text-blue-600 dark:text-blue-400">Pulse</span></span>
+                <span class="text-[10px] font-bold uppercase tracking-wider px-1.5 py-0.5 rounded-md bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300 border border-blue-200 dark:border-blue-800">HRIS</span>
+              </div>
+              <p class="text-[11px] font-medium text-slate-500 dark:text-blue-200/60 truncate">Unit-III • Durgapur-12</p>
+            </div>
+          </div>
+          <button onclick="toggleMobileSidebar(false)" class="lg:hidden p-2 rounded-lg text-slate-500 hover:bg-blue-50 dark:text-blue-300 dark:hover:bg-plum-850" aria-label="Close Sidebar">
+            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+          </button>
+        </div>
+
+        <!-- Active Persona Role Pill -->
+        <div id="sidebar-persona-card" class="mt-4 p-3 rounded-xl bg-gradient-to-r from-blue-50 to-indigo-50/70 dark:from-plum-850 dark:to-blue-950/30 border border-blue-200/70 dark:border-blue-800/40">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400" id="sidebar-role-badge">HR OPERATIONS</span>
+            <span class="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+              <span class="relative w-2 h-2 rounded-full bg-emerald-500 live-dot"></span> Online
+            </span>
+          </div>
+          <p class="text-sm font-bold text-slate-800 dark:text-white mt-0.5" id="sidebar-persona-name">Priya Chatterjee</p>
+          <p class="text-xs text-slate-500 dark:text-blue-200/70" id="sidebar-persona-title">Lead HR Executive • SAP Core</p>
+        </div>
+      </div>
+
+      <!-- Persona-Scoped Navigation Menu -->
+      <nav class="flex-1 overflow-y-auto px-3 py-4 space-y-1" id="sidebar-nav">
+        <!-- Populated dynamically based on selected persona -->
+      </nav>
+
+      <!-- Bottom Quick Help & Report Fix Audit Trigger -->
+      <div class="p-4 border-t border-blue-100 dark:border-blue-900/40 space-y-2.5">
+        <button onclick="openHelpDrawer()" class="w-full flex items-center justify-between px-3.5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-blue-glow transition-all cursor-pointer">
+          <span class="flex items-center gap-2">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8.228 9c.549-1.165 2.03-2 3.772-2 2.21 0 4 1.343 4 3 0 1.4-1.278 2.575-3.006 2.907-.542.104-.994.54-.994 1.093m0 3h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+            <span data-i18n="helpGuideBtn">Task Guides & Helpdesk</span>
+          </span>
+          <span class="px-1.5 py-0.5 text-[10px] rounded bg-white/20">Q13 Fix</span>
+        </button>
+
+        <button onclick="signOut()" class="w-full px-3.5 py-2.5 rounded-xl border border-blue-200 dark:border-blue-800/50 text-blue-700 dark:text-blue-300 font-semibold text-xs hover:bg-blue-50 dark:hover:bg-plum-850 cursor-pointer">Sign out</button>
+
+        <div class="flex items-center justify-between px-2 pt-1 text-[11px] text-slate-500 dark:text-blue-200/60">
+          <span>SAP S/4HANA Sync</span>
+          <span class="font-mono font-semibold text-blue-600 dark:text-blue-400">42ms • 0 Drops</span>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace Area -->
+    <div class="flex-1 flex flex-col min-w-0">
+
+      <!-- Top Header Bar with Persona Switcher & Accessibility Controls -->
+      <header class="sticky top-0 z-20 bg-white/90 dark:bg-plum-900/90 backdrop-blur-md border-b border-blue-200/80 dark:border-blue-900/40 px-4 sm:px-6 py-3">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-3">
+          
+          <!-- Left: Mobile Hamburger + Top Persona Switcher Tabs -->
+          <div class="flex items-center gap-2.5 flex-wrap">
+            <button onclick="toggleMobileSidebar(true)" class="lg:hidden p-2.5 rounded-xl bg-blue-50 dark:bg-plum-850 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50" aria-label="Open Navigation">
+              <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
+            </button>
+
+            <!-- 3-Persona Switcher Pill Bar (Directly from Report Section 4) -->
+            <div class="flex items-center p-1 rounded-2xl bg-blue-100/75 dark:bg-plum-950 border border-blue-200/80 dark:border-blue-900/50" role="tablist" aria-label="Select User Persona">
+              <button onclick="switchPersona('hr')" id="persona-btn-hr" class="persona-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
+                <span>HR Staff</span>
+              </button>
+
+              <button onclick="switchPersona('admin')" id="persona-btn-admin" class="persona-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>
+                <span class="hidden sm:inline">Plant Admin / GM</span>
+                <span class="sm:hidden">Admin</span>
+              </button>
+
+              <button onclick="switchPersona('employee')" id="persona-btn-employee" class="persona-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+                <span class="hidden sm:inline">Employee (Shop-Floor)</span>
+                <span class="sm:hidden">Employee</span>
+              </button>
+            </div>
+          </div>
+
+          <!-- Right: Multilingual Toggle (Q23), Simple Mode Toggle (Q23), Report Audit Modal, Dark Mode -->
+          <div class="flex items-center gap-2">
+            <!-- Multilingual Quick Toggle (English / हिन्दी / বাংলা) -->
+            <div class="hidden md:flex items-center rounded-xl bg-blue-50 dark:bg-plum-850 border border-blue-200 dark:border-blue-800/50 p-0.5 text-xs font-semibold">
+              <button onclick="setLanguage('en')" id="lang-en" class="px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer bg-blue-600 text-white">EN</button>
+              <button onclick="setLanguage('hi')" id="lang-hi" class="px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer text-slate-600 dark:text-blue-200">हिन्दी</button>
+              <button onclick="setLanguage('bn')" id="lang-bn" class="px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer text-slate-600 dark:text-blue-200">বাংলা</button>
+            </div>
+
+            <!-- Simple Mode Toggle (Q23 Accessibility Fix) -->
+            <button onclick="toggleSimpleMode()" id="simple-mode-btn" title="High-contrast large-button mode for non-IT-confident shop-floor staff (Q23 Fix)" class="px-3 py-2 rounded-xl text-xs font-semibold border border-blue-200 dark:border-blue-800/50 bg-white dark:bg-plum-850 text-slate-700 dark:text-blue-100 hover:border-blue-400 transition-all flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4 text-blue-600 dark:text-blue-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              <span class="hidden sm:inline" id="simple-mode-label">Simple View: OFF</span>
+            </button>
+
+            <!-- Report Fix Audit Button -->
+            <button onclick="openAuditModal()" class="px-3 py-2 rounded-xl text-xs font-semibold bg-indigo-50 dark:bg-blue-950/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-800/60 hover:bg-blue-100 dark:hover:bg-blue-900/50 transition-all flex items-center gap-1.5 cursor-pointer">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2m-6 9l2 2 4-4"/></svg>
+              <span class="hidden xl:inline">HRMM504 Fixes</span>
+            </button>
+
+            <!-- Theme Toggle (Light / Dark) -->
+            <button onclick="toggleTheme()" id="theme-toggle" class="p-2.5 rounded-xl bg-blue-50 dark:bg-plum-850 text-blue-600 dark:text-blue-300 border border-blue-200 dark:border-blue-800/50 hover:bg-blue-100 dark:hover:bg-blue-900/40 transition-all cursor-pointer" aria-label="Toggle Light or Dark Theme">
+              <svg id="icon-sun" class="w-4 h-4 hidden dark:block" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 3v1m0 16v1m9-9h-1M4 12H3m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/></svg>
+              <svg id="icon-moon" class="w-4 h-4 block dark:hidden" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/></svg>
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Peak-Load & Shift-Change Resilience Engine Banner (Solves Q7 & Q24) -->
+      <div class="bg-gradient-to-r from-blue-600 via-indigo-600 to-blue-700 dark:from-blue-900 dark:via-indigo-900 dark:to-plum-900 text-white px-4 sm:px-6 py-2.5 border-b border-blue-500/40">
+        <div class="max-w-[1440px] mx-auto flex flex-wrap items-center justify-between gap-2 text-xs">
+          <div class="flex items-center gap-2.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-white/15 font-bold tracking-wide">
+              <span class="w-2 h-2 rounded-full bg-emerald-300 animate-pulse"></span>
+              PEAK-LOAD RESILIENCE ENGINE (Q7 & Q24 FIX)
+            </span>
+            <span class="font-medium text-blue-50 hidden sm:inline">
+              Offline-First Edge Queue active for Shift-B (14:00) punch surge • Zero SAP screen freezes
+            </span>
+          </div>
+          <div class="flex items-center gap-4 font-mono">
+            <span>Latency: <strong id="live-latency" class="text-emerald-200">42ms</strong></span>
+            <span class="hidden md:inline">Queued Punches: <strong id="queued-count" class="text-amber-200">0 Pending</strong></span>
+            <button onclick="simulateShiftSurge()" class="px-2.5 py-1 rounded-lg bg-white/20 hover:bg-white/30 text-white font-sans font-semibold transition cursor-pointer">
+              Test Shift Surge
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Dynamic Content Container -->
+      <main id="main-content" class="flex-1 max-w-[1440px] w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+        <!-- Rendered dynamically by Persona & Tab -->
+      </main>
+
+      <!-- Footer -->
+      <footer class="border-t border-blue-200/60 dark:border-blue-900/40 px-4 sm:px-6 py-4 text-xs text-slate-500 dark:text-blue-200/60 bg-white/60 dark:bg-plum-900/60">
+        <div class="max-w-[1440px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+          <p><strong>Jai Balaji Industries Limited</strong> • Unit - III, Durgapur - 12 (Sponge Iron, Steel Billets, Ferro Alloys & TMT Bars)</p>
+          <p>Designed to resolve all SAP HR usability & peak-load findings from <strong>HRMM504 CA1 Report</strong></p>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <!-- Contextual Task-Based Guides & Helpdesk Drawer (Solves Q13 & Q23) -->
+  <div id="help-drawer-backdrop" onclick="closeHelpDrawer()" class="fixed inset-0 bg-plum-950/60 backdrop-blur-xs z-40 hidden transition-opacity"></div>
+  <aside id="help-drawer" class="fixed top-0 right-0 z-50 h-screen w-full max-w-md bg-white dark:bg-plum-900 border-l border-blue-200 dark:border-blue-800/50 shadow-2xl transform translate-x-full transition-transform duration-300 flex flex-col">
+    <div class="p-5 border-b border-blue-100 dark:border-blue-900/50 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-plum-850 dark:to-blue-950/40">
+      <div>
+        <span class="text-[10px] font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Q13 & Q23 Resolution</span>
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white">Task-Based Guides & Helpdesk</h2>
+      </div>
+      <button onclick="closeHelpDrawer()" class="p-2 rounded-xl text-slate-500 hover:bg-blue-100 dark:text-blue-300 dark:hover:bg-plum-850 cursor-pointer" aria-label="Close Help Drawer">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+      </button>
+    </div>
+
+    <div class="flex-1 overflow-y-auto p-5 space-y-5">
+      <!-- Quick Step-by-Step Visual Guides -->
+      <div>
+        <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-blue-300/60 mb-3">1-Minute Visual Task Guides</h3>
+        <div class="space-y-2.5" id="guides-accordion">
+          <details open class="group rounded-xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/40 dark:bg-plum-850/60 p-3.5">
+            <summary class="font-semibold text-sm text-slate-800 dark:text-white cursor-pointer flex items-center justify-between">
+              <span>1. How to Regularize Missed Biometric Punch</span>
+              <span class="text-xs text-blue-600 dark:text-blue-400">3 Steps</span>
+            </summary>
+            <ol class="mt-2.5 text-xs text-slate-600 dark:text-blue-100/80 space-y-1.5 list-decimal list-inside">
+              <li>Open <strong>Attendance & Shifts</strong> in your sidebar.</li>
+              <li>Click <strong>Fix Punch</strong> next to any highlighted gate anomaly.</li>
+              <li>Select shift (A: 6AM, B: 2PM, C: 10PM) & submit — auto-routed to your Plant Supervisor.</li>
+            </ol>
+          </details>
+
+          <details class="group rounded-xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/40 dark:bg-plum-850/60 p-3.5">
+            <summary class="font-semibold text-sm text-slate-800 dark:text-white cursor-pointer flex items-center justify-between">
+              <span>2. Applying for Leave (Casual / Sick / Earned)</span>
+              <span class="text-xs text-blue-600 dark:text-blue-400">2 Steps</span>
+            </summary>
+            <ol class="mt-2.5 text-xs text-slate-600 dark:text-blue-100/80 space-y-1.5 list-decimal list-inside">
+              <li>Click <strong>1-Tap Leave Request</strong> on your dashboard.</li>
+              <li>Pick dates & leave type — live balance updates immediately without SAP T-codes.</li>
+            </ol>
+          </details>
+
+          <details class="group rounded-xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/40 dark:bg-plum-850/60 p-3.5">
+            <summary class="font-semibold text-sm text-slate-800 dark:text-white cursor-pointer flex items-center justify-between">
+              <span>3. Downloading Monthly Payslip & PF Statement</span>
+              <span class="text-xs text-blue-600 dark:text-blue-400">Instant PDF</span>
+            </summary>
+            <p class="mt-2.5 text-xs text-slate-600 dark:text-blue-100/80">
+              Navigate to <strong>Payroll & Payslips</strong> and click <strong>Download Verified Slip</strong>. Cached locally so it opens instantly even during month-end payroll cut-offs.
+            </p>
+          </details>
+        </div>
+      </div>
+
+      <!-- Direct Helpdesk Escalation Form -->
+      <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-50 to-indigo-50 dark:from-plum-850 dark:to-blue-950/30 border border-blue-200 dark:border-blue-800/50">
+        <h3 class="text-sm font-bold text-slate-900 dark:text-white mb-1">Direct HR Helpdesk & Escalation</h3>
+        <p class="text-xs text-slate-500 dark:text-blue-200/70 mb-3">Guaranteed SLA response within 4 working hours at Unit-III Durgapur.</p>
+        <form onsubmit="submitQuickTicket(event)" class="space-y-3">
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-blue-100 mb-1">Issue Category</label>
+            <select id="help-category" class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-plum-900 px-3 py-2 text-xs font-medium text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="Payroll / Overtime Discrepancy">Payroll / Overtime Discrepancy</option>
+              <option value="Biometric Gate / Shift Roster">Biometric Gate / Shift Roster</option>
+              <option value="SAP Login / Access Rights">SAP Login / Access Rights</option>
+              <option value="Safety / Welfare & Benefits">Safety / Welfare & Benefits</option>
+            </select>
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-slate-700 dark:text-blue-100 mb-1">Describe Your Issue</label>
+            <textarea id="help-desc" rows="3" required placeholder="E.g., Shift B overtime hours on 12 Dec not reflected in draft payroll..." class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-plum-900 px-3 py-2 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+          </div>
+          <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-xs shadow-blue-glow transition cursor-pointer">
+            Raise Tracked HR Ticket
+          </button>
+        </form>
+      </div>
+    </div>
+  </aside>
+
+  <!-- HRMM504 Report Pain-Point Resolution Audit Modal -->
+  <div id="audit-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-plum-950/70 backdrop-blur-xs">
+    <div class="bg-white dark:bg-plum-900 border border-blue-200 dark:border-blue-800/60 rounded-3xl max-w-3xl w-full max-h-[88vh] overflow-hidden flex flex-col shadow-2xl">
+      <div class="p-6 border-b border-blue-100 dark:border-blue-900/50 flex items-center justify-between bg-gradient-to-r from-blue-50 to-indigo-50 dark:from-plum-850 dark:to-blue-950/40">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">HRMM504 CA1 Report Mapping</span>
+          <h2 class="text-xl font-bold text-slate-900 dark:text-white">How BalajiPulse Resolves Every SAP HR Gap</h2>
+        </div>
+        <button onclick="closeAuditModal()" class="p-2 rounded-xl text-slate-500 hover:bg-blue-100 dark:text-blue-300 dark:hover:bg-plum-850 cursor-pointer">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-3 text-xs">
+        <div class="p-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-800/50 bg-blue-50/40 dark:bg-plum-850/60">
+          <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white mb-1">
+            <span>1. Slow Loading, Crashes & Peak-Usage Bottlenecks (Q7 & Q24)</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Resolved</span>
+          </div>
+          <p class="text-slate-600 dark:text-blue-100/80">Solved via our <strong>Peak-Load Resilience Engine</strong> with offline-first local batching during 6 AM / 2 PM / 10 PM Durgapur shift handovers and month-end payroll cut-offs.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-800/50 bg-blue-50/40 dark:bg-plum-850/60">
+          <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white mb-1">
+            <span>2. Support Guides, FAQs & Escalation Routes (Q13)</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Resolved</span>
+          </div>
+          <p class="text-slate-600 dark:text-blue-100/80">Embedded <strong>Task-Based Guides & Helpdesk Drawer</strong> accessible from every screen with 1-minute guides and SLA-tracked escalation tickets.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-800/50 bg-blue-50/40 dark:bg-plum-850/60">
+          <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white mb-1">
+            <span>3. Two-Way Communication & Query Tracking (Q15)</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Resolved</span>
+          </div>
+          <p class="text-slate-600 dark:text-blue-100/80">Replaced informal follow-ups with structured <strong>Plant Announcements</strong> and live status pipelines (<code>Submitted → Under HR Review → Resolved</code>).</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-800/50 bg-blue-50/40 dark:bg-plum-850/60">
+          <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white mb-1">
+            <span>4. Accessibility for Non-IT-Confident Workers (Q23)</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Resolved</span>
+          </div>
+          <p class="text-slate-600 dark:text-blue-100/80">Added <strong>Simple View Mode</strong> (large high-contrast buttons), plain-language labels, and instant <strong>English / हिन्दी / বাংলা</strong> toggles for shop-floor staff.</p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl border border-blue-200/80 dark:border-blue-800/50 bg-blue-50/40 dark:bg-plum-850/60">
+          <div class="flex items-center justify-between font-bold text-slate-900 dark:text-white mb-1">
+            <span>5. Feature Completeness & SAP Data Governance (Q10, Q12, Q22, Q25)</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300">Resolved</span>
+          </div>
+          <p class="text-slate-600 dark:text-blue-100/80">Unified shift rosters across all 4 manufacturing divisions (Sponge Iron, Steel Billets, Ferro Alloys, TMT Bars), automated SAP reconciliation, duplicate entry alerts, and role-based audit logs.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Application Logic & Interactive State -->
+  <script>
+    // =========================================================================
+    // 1. STATE MANAGEMENT & REPORT-ALIGNED DATA STORE
+    // =========================================================================
+    const state = {
+      persona: 'hr', // 'hr' | 'admin' | 'employee'
+      activeTab: 'hr-overview',
+      lang: 'en', // 'en' | 'hi' | 'bn'
+      simpleMode: false,
+      darkMode: false,
+      divisionFilter: 'All Divisions',
+      latencyMs: 42,
+      queuedPunches: 0,
+
+      // Multilingual Dictionary for Key Shop-Floor & HR Labels (Q23 Fix)
+      i18n: {
+        en: {
+          helpGuideBtn: 'Task Guides & Helpdesk',
+          welcomeEmp: 'Welcome back, Rajesh Mondal',
+          empSub: 'TMT Bar Rolling Mill • Shift B (14:00 – 22:00) • Badge #JB-3084',
+          applyLeave: '1-Tap Leave Request',
+          downloadPayslip: 'Download Latest Payslip',
+          raiseQuery: 'Ask HR / Raise Query',
+          shiftSchedule: 'My Weekly Shift Roster',
+          leaveBalance: 'Available Leave Balance',
+          netPay: 'Latest Net Salary (Nov)',
+        },
+        hi: {
+          helpGuideBtn: 'सहायता गाइड और हेल्पडेस्क',
+          welcomeEmp: 'स्वागत है, राजेश मंडल',
+          empSub: 'टीएमटी बार रोलिंग मिल • शिफ्ट B (14:00 – 22:00) • बैज #JB-3084',
+          applyLeave: 'छुट्टी के लिए आवेदन करें',
+          downloadPayslip: 'वेतन पर्ची डाउनलोड करें',
+          raiseQuery: 'HR से प्रश्न पूछें',
+          shiftSchedule: 'मेरा साप्ताहिक शिफ्ट रोस्टर',
+          leaveBalance: 'उपलब्ध छुट्टी शेष',
+          netPay: 'अंतिम शुद्ध वेतन (नवंबर)',
+        },
+        bn: {
+          helpGuideBtn: 'সহায়তা গাইড ও হেল্পডেস্ক',
+          welcomeEmp: 'স্বাগতম, রাজেশ মণ্ডল',
+          empSub: 'টিএমটি বার রোলিং মিল • শিফট B (১৪:০০ – ২২:০০) • ব্যাজ #JB-3084',
+          applyLeave: 'ছুটির আবেদন করুন',
+          downloadPayslip: 'পে-স্লিপ ডাউনলোড করুন',
+          raiseQuery: 'HR-কে প্রশ্ন করুন',
+          shiftSchedule: 'আমার সাপ্তাহিক শিফট তালিকা',
+          leaveBalance: 'অবশিষ্ট ছুটির হিসাব',
+          netPay: 'সর্বশেষ নিট বেতন (নভেম্বর)',
+        }
+      },
+
+      // Persona Profiles & Scoped Navigation Menus
+      personas: {
+        hr: {
+          badge: 'HR OPERATIONS',
+          name: 'Priya Chatterjee',
+          title: 'Lead HR Executive • Unit-III',
+          defaultTab: 'hr-overview',
+          nav: [
+            { id: 'hr-overview', label: 'HR Command Center', icon: 'grid' },
+            { id: 'hr-shifts', label: 'Plant Attendance & Shifts', icon: 'clock', badge: '4 Units' },
+            { id: 'hr-payroll', label: 'Payroll & Benefits Run', icon: 'currency' },
+            { id: 'hr-talent', label: 'Recruitment & Appraisals', icon: 'award' },
+            { id: 'hr-connect', label: 'HR Connect & Queries', icon: 'chat', badge: '3 Open' },
+          ]
+        },
+        admin: {
+          badge: 'PLANT GOVERNANCE • GM-E&I',
+          name: 'Amit Dahari',
+          title: 'GM - E&I • Unit-III, Durgapur-12',
+          defaultTab: 'admin-overview',
+          nav: [
+            { id: 'admin-overview', label: 'Plant Operations & Peak Load', icon: 'activity' },
+            { id: 'admin-approvals', label: 'Shift & Overtime Approvals', icon: 'check', badge: '5 Pending' },
+            { id: 'admin-sap', label: 'SAP Sync & Data Quality', icon: 'database' },
+            { id: 'admin-security', label: 'Access Governance & Audit', icon: 'shield' },
+          ]
+        },
+        employee: {
+          badge: 'SELF-SERVICE PORTAL',
+          name: 'Rajesh Mondal',
+          title: 'Senior Technician • TMT Bars',
+          defaultTab: 'emp-home',
+          nav: [
+            { id: 'emp-home', label: 'My Quick Actions', icon: 'home' },
+            { id: 'emp-leaves', label: 'Leave & Shift Roster', icon: 'calendar' },
+            { id: 'emp-payslips', label: 'Payslips & PF Benefits', icon: 'document' },
+            { id: 'emp-queries', label: 'My HR Queries & Notices', icon: 'chat', badge: '2 Active' },
+          ]
+        }
+      },
+
+      // Manufacturing Division Workforce Metrics (Unit-III Durgapur-12)
+      divisions: [
+        { name: 'Sponge Iron Division', total: 420, present: 406, shiftA: 142, shiftB: 138, shiftC: 126, status: 'Optimal' },
+        { name: 'Steel Billets & SMS', total: 380, present: 364, shiftA: 128, shiftB: 122, shiftC: 114, status: 'Optimal' },
+        { name: 'Ferro Alloys Plant', total: 290, present: 274, shiftA: 96, shiftB: 92, shiftC: 86, status: '2 Punch Fixes' },
+        { name: 'TMT Bars Rolling Mill', total: 460, present: 445, shiftA: 155, shiftB: 148, shiftC: 142, status: 'Peak Shift-B' },
+      ],
+
+      // Leave Requests (Live Interactive)
+      leaveRequests: [
+        { id: 'LV-904', emp: 'Rajesh Mondal (JB-3084)', dept: 'TMT Bars', type: 'Earned Leave', dates: '18 Dec – 20 Dec 2026', days: 3, status: 'Approved' },
+        { id: 'LV-908', emp: 'Subrata Banerjee (JB-2190)', dept: 'Sponge Iron', type: 'Sick Leave', dates: '15 Dec 2026', days: 1, status: 'Pending' },
+        { id: 'LV-911', emp: 'Ananya Sen (JB-4102)', dept: 'HR & Admin', type: 'Casual Leave', dates: '22 Dec – 23 Dec 2026', days: 2, status: 'Pending' },
+      ],
+
+      // Two-Way HR Queries & Status Tracker (Q15 Fix)
+      tickets: [
+        { id: 'TCK-412', emp: 'Rajesh Mondal (JB-3084)', dept: 'TMT Bars', category: 'Payroll / Overtime Discrepancy', subject: 'Double-shift overtime allowance for 09 Dec furnace maintenance', date: '13 Dec, 10:15 AM', status: 'Under HR Review', reply: 'Verified with Shift-B supervisor log; queued for Dec payroll batch.' },
+        { id: 'TCK-409', emp: 'Tapas Roy (JB-1844)', dept: 'Ferro Alloys', category: 'Biometric Gate / Shift Roster', subject: 'Gate-2 biometric reader missed out-punch during rain delay', date: '12 Dec, 06:40 PM', status: 'Resolved', reply: 'Out-punch regularized at 18:05 hrs and synced to SAP PA30.' },
+        { id: 'TCK-415', emp: 'Md. Irfan (JB-2931)', dept: 'Steel Billets', category: 'Safety / Welfare & Benefits', subject: 'Dependent mediclaim card update for newborn', date: '14 Dec, 09:20 AM', status: 'Submitted', reply: 'Assigned to Welfare Desk; awaiting birth certificate verification.' },
+      ],
+
+      // Structured Plant Announcements (Q15 Fix)
+      announcements: [
+        { id: 'ANN-01', title: 'December Payroll Cut-Off & Overtime Lock Schedule', tag: 'Payroll', date: '14 Dec 2026', body: 'All shift supervisors at Unit-III Durgapur must approve Shift A/B/C overtime entries by 24 Dec, 5:00 PM. Offline queue buffering is enabled.' },
+        { id: 'ANN-02', title: 'Annual Safety & Heat-Stress Welfare Camp at Gate-1 Clinic', tag: 'Welfare', date: '12 Dec 2026', body: 'Mandatory health checkup for Sponge Iron & Ferro Alloys kiln operators from 16–19 Dec across all shifts.' },
+      ],
+
+      // SAP Integration & Data-Quality Reconciliation Logs (Q12, Q22, Q25 & Section 4 Fix)
+      sapLogs: [
+        { interface: 'Biometric Gate Terminals (Gates 1–4) → SAP Time', lastSync: '2 mins ago', records: '1,489 punches', duplicates: 0, status: 'Healthy' },
+        { interface: 'SAP Organizational Mgmt → Payroll Engine', lastSync: '14 mins ago', records: '1,550 employees', duplicates: 0, status: 'Healthy' },
+        { interface: 'Contractor & Apprentice Roster → SAP Vendor HR', lastSync: '28 mins ago', records: '312 records', duplicates: 2, status: '2 Duplicates Flagged' },
+        { interface: 'Shift-B Overtime Sheet → Finance Cost Center', lastSync: '1 hr ago', records: '94 entries', duplicates: 0, status: 'Healthy' },
+      ],
+
+      // Recruitment & Appraisals (Q10 Completeness Fix)
+      openRoles: [
+        { role: 'Shift Metallurgist (Steel Billets)', candidates: 18, stage: 'Technical Panel', priority: 'High' },
+        { role: 'Electrical Maintenance Engineer (E&I)', candidates: 24, stage: 'Offer Released', priority: 'Urgent' },
+        { role: 'Safety Officer — Rolling Mill', candidates: 11, stage: 'Shortlisting', priority: 'Medium' },
+      ]
+    };
+
+    // =========================================================================
+    // 2. ICON HELPER (Crisp Inline SVGs — Zero External Dependencies)
+    // =========================================================================
+    function getIcon(name, cls = 'w-5 h-5') {
+      const icons = {
+        grid: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/></svg>`,
+        clock: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        currency: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        award: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4M7.835 4.697a3.42 3.42 0 001.946-.806 3.42 3.42 0 014.438 0 3.42 3.42 0 001.946.806 3.42 3.42 0 013.138 3.138 3.42 3.42 0 00.806 1.946 3.42 3.42 0 010 4.438 3.42 3.42 0 00-.806 1.946 3.42 3.42 0 01-3.138 3.138 3.42 3.42 0 00-1.946.806 3.42 3.42 0 01-4.438 0 3.42 3.42 0 00-1.946-.806 3.42 3.42 0 01-3.138-3.138 3.42 3.42 0 00-.806-1.946 3.42 3.42 0 010-4.438 3.42 3.42 0 00.806-1.946 3.42 3.42 0 013.138-3.138z"/></svg>`,
+        chat: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/></svg>`,
+        activity: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
+        check: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>`,
+        database: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7v10c0 2.21 3.582 4 8 4s8-1.79 8-4V7M4 7c0 2.21 3.582 4 8 4s8-1.79 8-4M4 7c0-2.21 3.582-4 8-4s8 1.79 8 4m0 5c0 2.21-3.582 4-8 4s-8-1.79-8-4"/></svg>`,
+        shield: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
+        home: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>`,
+        calendar: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"/></svg>`,
+        document: `<svg class="${cls}" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>`
+      };
+      return icons[name] || icons.grid;
+    }
+
+    function t(key) {
+      return state.i18n[state.lang][key] || state.i18n.en[key] || key;
+    }
+
+    // =========================================================================
+    // 3. PERSONA & NAVIGATION CONTROLLER
+    // =========================================================================
+    function switchPersona(personaKey) {
+      state.persona = personaKey;
+      state.activeTab = state.personas[personaKey].defaultTab;
+      updateChrome();
+      renderMain();
+      toggleMobileSidebar(false);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      updateChrome();
+      renderMain();
+      toggleMobileSidebar(false);
+    }
+
+    function updateChrome() {
+      const p = state.personas[state.persona];
+
+      // Update Top Persona Switcher Buttons
+      ['hr', 'admin', 'employee'].forEach(key => {
+        const btn = document.getElementById(`persona-btn-${key}`);
+        if (key === state.persona) {
+          btn.className = 'persona-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold transition-all flex items-center gap-2 cursor-pointer bg-blue-600 text-white shadow-blue-glow';
+        } else {
+          btn.className = 'persona-tab px-3 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold transition-all flex items-center gap-2 cursor-pointer text-slate-600 dark:text-blue-200 hover:text-blue-600 dark:hover:text-white';
+        }
+      });
+
+      // Update Sidebar Persona Card
+      document.getElementById('sidebar-role-badge').textContent = p.badge;
+      document.getElementById('sidebar-persona-name').textContent = p.name;
+      document.getElementById('sidebar-persona-title').textContent = p.title;
+
+      // Update Sidebar Scoped Navigation Tabs
+      const navEl = document.getElementById('sidebar-nav');
+      navEl.innerHTML = p.nav.map(item => {
+        const isActive = item.id === state.activeTab;
+        const activeClasses = isActive
+          ? 'bg-gradient-to-r from-blue-600 to-indigo-600 text-white font-bold shadow-blue-glow'
+          : 'text-slate-600 dark:text-blue-100/80 hover:bg-blue-50 dark:hover:bg-plum-850 font-medium';
+        const badgeHtml = item.badge
+          ? `<span class="px-2 py-0.5 text-[10px] font-bold rounded-full ${isActive ? 'bg-white/25 text-white' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'}">${item.badge}</span>`
+          : '';
+        return `
+          <button onclick="switchTab('${item.id}')" class="w-full flex items-center justify-between px-3.5 py-3 rounded-xl text-xs sm:text-sm transition-all cursor-pointer ${activeClasses}">
+            <span class="flex items-center gap-3 truncate">
+              ${getIcon(item.icon, 'w-4 h-4 shrink-0')}
+              <span class="truncate">${item.label}</span>
+            </span>
+            ${badgeHtml}
+          </button>
+        `;
+      }).join('');
+
+      // Update i18n static button
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+    }
+
+    // =========================================================================
+    // 4. PERSONA-SPECIFIC VIEW RENDERERS
+    // =========================================================================
+    function renderMain() {
+      const container = document.getElementById('main-content');
+      container.innerHTML = '';
+      const wrapper = document.createElement('div');
+      wrapper.className = 'animate-view space-y-6';
+
+      switch (state.activeTab) {
+        // --- PERSONA 1: HR STAFF ---
+        case 'hr-overview': wrapper.innerHTML = renderHROverview(); break;
+        case 'hr-shifts': wrapper.innerHTML = renderHRShifts(); break;
+        case 'hr-payroll': wrapper.innerHTML = renderHRPayroll(); break;
+        case 'hr-talent': wrapper.innerHTML = renderHRTalent(); break;
+        case 'hr-connect': wrapper.innerHTML = renderHRConnect(); break;
+
+        // --- PERSONA 2: PLANT ADMINISTRATOR / GM ---
+        case 'admin-overview': wrapper.innerHTML = renderAdminOverview(); break;
+        case 'admin-approvals': wrapper.innerHTML = renderAdminApprovals(); break;
+        case 'admin-sap': wrapper.innerHTML = renderAdminSAP(); break;
+        case 'admin-security': wrapper.innerHTML = renderAdminSecurity(); break;
+
+        // --- PERSONA 3: EMPLOYEE (SHOP-FLOOR & OFFICE) ---
+        case 'emp-home': wrapper.innerHTML = renderEmployeeHome(); break;
+        case 'emp-leaves': wrapper.innerHTML = renderEmployeeLeaves(); break;
+        case 'emp-payslips': wrapper.innerHTML = renderEmployeePayslips(); break;
+        case 'emp-queries': wrapper.innerHTML = renderEmployeeQueries(); break;
+
+        default: wrapper.innerHTML = renderHROverview();
+      }
+
+      container.appendChild(wrapper);
+    }
+
+    // -------------------------------------------------------------------------
+    // HR STAFF VIEWS
+    // -------------------------------------------------------------------------
+    function renderHROverview() {
+      return `
+        <!-- Hero Banner -->
+        <div class="rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-800 text-white shadow-blue-glow relative overflow-hidden">
+          <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold tracking-wider uppercase mb-2">HR Staff Unified Console • Zero T-Codes</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight">Good Afternoon, Priya Chatterjee</h1>
+              <p class="text-blue-100 text-xs sm:text-sm mt-1 max-w-2xl">
+                All 4 manufacturing units at Jai Balaji Group (Unit-III Durgapur) are synced in real time. Paperwork reduced by 78% with automated SAP reconciliation.
+              </p>
+            </div>
+            <div class="flex flex-wrap gap-2.5">
+              <button onclick="switchTab('hr-shifts')" class="px-4 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-xs shadow hover:bg-blue-50 transition cursor-pointer">
+                Manage Shift Rosters
+              </button>
+              <button onclick="switchTab('hr-connect')" class="px-4 py-2.5 rounded-xl bg-blue-900/50 border border-white/25 text-white font-semibold text-xs hover:bg-blue-900/70 transition cursor-pointer">
+                Resolve Employee Queries (${state.tickets.filter(t => t.status !== 'Resolved').length})
+              </button>
+            </div>
+          </div>
+          <div class="absolute -right-12 -bottom-16 w-64 h-64 rounded-full bg-white/10 blur-2xl pointer-events-none"></div>
+        </div>
+
+        <!-- KPI Summary Strip -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+          ${kpiCard('Total Plant Workforce', '1,550', '+14 onboarded this month', '96.1% Shift Attendance', 'blue')}
+          ${kpiCard('SAP Peak-Time Uptime', '99.98%', '42ms avg response (Q24 Fix)', 'Zero crashes during 2PM shift', 'emerald')}
+          ${kpiCard('December Payroll Cycle', '94.2% Ready', 'Cut-off: 24 Dec 2026', '1,460 slips pre-validated', 'pink')}
+          ${kpiCard('Open Employee Queries', `${state.tickets.filter(t => t.status !== 'Resolved').length} Active`, 'Avg SLA: 1 hr 45 mins', 'Two-way tracking active (Q15)', 'amber')}
+        </div>
+
+        <!-- Division-Wise Attendance & Leave Action Queue -->
+        <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
+          <!-- Manufacturing Units Shift Attendance -->
+          <div class="xl:col-span-2 rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-5">
+              <div>
+                <h2 class="card-title text-lg font-bold text-slate-900 dark:text-white">Durgapur Unit-III Division Workforce</h2>
+                <p class="text-xs text-slate-500 dark:text-blue-200/70">Live biometric gate sync across Sponge Iron, Steel Billets, Ferro Alloys & TMT Bars</p>
+              </div>
+              <button onclick="switchTab('hr-shifts')" class="text-xs font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">Full Roster →</button>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="border-b border-blue-100 dark:border-blue-900/50 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-blue-300/60">
+                    <th class="pb-3">Manufacturing Division</th>
+                    <th class="pb-3">Present / Total</th>
+                    <th class="pb-3">Shift A / B / C</th>
+                    <th class="pb-3 text-right">Sync Status</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-blue-100/70 dark:divide-blue-900/40 text-xs sm:text-sm">
+                  ${state.divisions.map(d => {
+                    const pct = Math.round((d.present / d.total) * 100);
+                    return `
+                      <tr class="hover:bg-blue-50/50 dark:hover:bg-plum-850/50 transition">
+                        <td class="py-3.5 font-bold text-slate-800 dark:text-white">${d.name}</td>
+                        <td class="py-3.5">
+                          <div class="flex items-center gap-2">
+                            <span class="font-semibold text-slate-700 dark:text-blue-100">${d.present}/${d.total}</span>
+                            <span class="text-xs font-bold text-blue-600 dark:text-blue-400">(${pct}%)</span>
+                          </div>
+                        </td>
+                        <td class="py-3.5 font-mono text-xs text-slate-600 dark:text-blue-200/80">${d.shiftA} • ${d.shiftB} • ${d.shiftC}</td>
+                        <td class="py-3.5 text-right">
+                          <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold ${d.status.includes('Optimal') || d.status.includes('Peak') ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/70 dark:text-emerald-300' : 'bg-amber-50 text-amber-700 dark:bg-amber-950/70 dark:text-amber-300'}">
+                            ${d.status}
+                          </span>
+                        </td>
+                      </tr>
+                    `;
+                  }).join('')}
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Pending Leave Approvals (Instant 1-Click Action) -->
+          <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft flex flex-col justify-between">
+            <div>
+              <h2 class="card-title text-lg font-bold text-slate-900 dark:text-white mb-1">Leave Action Queue</h2>
+              <p class="text-xs text-slate-500 dark:text-blue-200/70 mb-4">Instant 1-click approval synced with SAP PA2001</p>
+
+              <div class="space-y-3">
+                ${state.leaveRequests.map(lr => `
+                  <div class="p-3.5 rounded-2xl bg-blue-50/60 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40">
+                    <div class="flex items-center justify-between gap-2">
+                      <span class="font-bold text-xs text-slate-900 dark:text-white">${lr.emp}</span>
+                      <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${lr.status === 'Approved' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300'}">${lr.status}</span>
+                    </div>
+                    <p class="text-xs text-slate-600 dark:text-blue-200/80 mt-1">${lr.dept} • <strong>${lr.type}</strong> (${lr.days}d)</p>
+                    <p class="text-[11px] text-slate-400 dark:text-blue-300/60 mt-0.5">${lr.dates}</p>
+                    ${lr.status === 'Pending' ? `
+                      <div class="mt-2.5 flex gap-2">
+                        <button onclick="approveLeave('${lr.id}')" class="flex-1 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">Approve</button>
+                        <button onclick="showToast('Requested shift reliever confirmation from supervisor', 'info')" class="px-3 py-1.5 rounded-xl border border-blue-200 dark:border-blue-800 text-xs font-semibold text-slate-600 dark:text-blue-200 hover:bg-white dark:hover:bg-plum-900 transition cursor-pointer">Hold</button>
+                      </div>
+                    ` : ''}
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHRShifts() {
+      const filtered = state.divisionFilter === 'All Divisions'
+        ? state.divisions
+        : state.divisions.filter(d => d.name === state.divisionFilter);
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-4">
+          <div>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Plant Attendance & Shift Roster</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-blue-200/70">Continuous 3-shift manufacturing coverage (Shift A: 06:00, Shift B: 14:00, Shift C: 22:00)</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select onchange="state.divisionFilter = this.value; renderMain();" class="rounded-xl border border-blue-200 dark:border-blue-800 bg-white dark:bg-plum-900 px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+              <option value="All Divisions" ${state.divisionFilter === 'All Divisions' ? 'selected' : ''}>All Divisions (4 Units)</option>
+              ${state.divisions.map(d => `<option value="${d.name}" ${state.divisionFilter === d.name ? 'selected' : ''}>${d.name}</option>`).join('')}
+            </select>
+            <button onclick="showToast('Offline punch buffer flushed — 100% of Gate 1–4 punches reconciled with SAP!', 'success')" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow transition cursor-pointer">
+              Reconcile Gate Punches
+            </button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
+          ${filtered.map(d => `
+            <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-4">
+              <div class="flex items-center justify-between">
+                <div>
+                  <h3 class="card-title text-base font-bold text-slate-900 dark:text-white">${d.name}</h3>
+                  <p class="text-xs text-slate-500 dark:text-blue-200/70">Active Headcount: ${d.present} / ${d.total} operators</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">${Math.round((d.present/d.total)*100)}% Present</span>
+              </div>
+              <div class="grid grid-cols-3 gap-2.5 text-center">
+                <div class="p-3 rounded-2xl bg-blue-50/70 dark:bg-plum-850 border border-blue-100 dark:border-blue-900/40">
+                  <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400">SHIFT A (6AM)</span>
+                  <p class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">${d.shiftA}</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-indigo-50/80 dark:bg-plum-850 border border-indigo-200/70 dark:border-blue-800/50">
+                  <span class="text-[11px] font-bold text-indigo-600 dark:text-indigo-400">SHIFT B (2PM)</span>
+                  <p class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">${d.shiftB}</p>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50/70 dark:bg-plum-850 border border-blue-100 dark:border-blue-900/40">
+                  <span class="text-[11px] font-bold text-blue-600 dark:text-blue-400">SHIFT C (10PM)</span>
+                  <p class="text-lg font-extrabold text-slate-900 dark:text-white mt-0.5">${d.shiftC}</p>
+                </div>
+              </div>
+              <div class="flex items-center justify-between pt-1 text-xs">
+                <span class="text-slate-500 dark:text-blue-200/70">Biometric Terminal: <strong>Gate-2 Online</strong></span>
+                <button onclick="showToast('Shift swap & overtime regularization sheet opened for ${d.name}', 'success')" class="font-bold text-blue-600 dark:text-blue-400 hover:underline cursor-pointer">
+                  Regularize Punch / Swap →
+                </button>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+    }
+
+    function renderHRPayroll() {
+      return `
+        <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-6">
+          <div class="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Zero-Lag Batch Processor</span>
+              <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">December 2026 Payroll & Statutory Benefits</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-blue-200/70">Pre-computed in background worker threads so payroll cut-offs never freeze SAP screens (Q7 & Q24 Fix)</p>
+            </div>
+            <button onclick="showToast('December pre-payroll validation passed for 1,550 employees (0 errors)!', 'success')" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow transition cursor-pointer">
+              Run Pre-Payroll Validation
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40">
+              <span class="text-xs font-semibold text-slate-500 dark:text-blue-200/70">Estimated Gross Payout</span>
+              <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">₹ 4.82 Cr</p>
+              <span class="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">Includes Shift-C & Furnace Allowance</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40">
+              <span class="text-xs font-semibold text-slate-500 dark:text-blue-200/70">EPF, ESIC & Gratuity Compliance</span>
+              <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">100% Verified</p>
+              <span class="text-[11px] font-semibold text-blue-600 dark:text-blue-400">UAN & Challan ready</span>
+            </div>
+            <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40">
+              <span class="text-xs font-semibold text-slate-500 dark:text-blue-200/70">Overtime Entries Locked</span>
+              <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">1,412 / 1,420</p>
+              <span class="text-[11px] font-semibold text-amber-600 dark:text-amber-400">8 pending supervisor sign-off</span>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHRTalent() {
+      return `
+        <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Complete HR Lifecycle (Q10 Fix)</span>
+              <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Recruitment, Onboarding & Appraisals</h1>
+            </div>
+            <button onclick="showToast('New requisition form opened for Durgapur Unit-III', 'info')" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-bold text-xs shadow-blue-glow cursor-pointer">+ New Plant Requisition</button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            ${state.openRoles.map(r => `
+              <div class="p-4 rounded-2xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/40 dark:bg-plum-850/70">
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">${r.priority}</span>
+                  <span class="text-xs font-semibold text-slate-500 dark:text-blue-200/70">${r.candidates} Applicants</span>
+                </div>
+                <h3 class="font-bold text-sm text-slate-900 dark:text-white">${r.role}</h3>
+                <p class="text-xs text-slate-500 dark:text-blue-200/70 mt-1">Current Stage: <strong class="text-blue-600 dark:text-blue-400">${r.stage}</strong></p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderHRConnect() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <!-- Ticket Resolution Desk -->
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-4">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Two-Way Communication & Query Tracker (Q15 Fix)</span>
+              <h1 class="text-xl font-extrabold text-slate-900 dark:text-white">Employee Query & Escalation Pipeline</h1>
+            </div>
+            <div class="space-y-3">
+              ${state.tickets.map(tk => `
+                <div class="p-4 rounded-2xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/40 dark:bg-plum-850/60 space-y-2">
+                  <div class="flex flex-wrap items-center justify-between gap-2">
+                    <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">${tk.id} • ${tk.emp}</span>
+                    <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${tk.status === 'Resolved' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}">${tk.status}</span>
+                  </div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">${tk.subject}</p>
+                  <p class="text-xs text-slate-600 dark:text-blue-100/80 bg-white dark:bg-plum-900 p-2.5 rounded-xl border border-blue-100 dark:border-blue-900/50">
+                    <strong>HR Update:</strong> ${tk.reply}
+                  </p>
+                  ${tk.status !== 'Resolved' ? `
+                    <div class="flex justify-end pt-1">
+                      <button onclick="resolveTicket('${tk.id}')" class="px-3.5 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold transition cursor-pointer">
+                        Mark Resolved & Notify Employee
+                      </button>
+                    </div>
+                  ` : ''}
+                </div>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Broadcast Structured Announcement -->
+          <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-4">
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white">Broadcast Plant Notice</h2>
+            <p class="text-xs text-slate-500 dark:text-blue-200/70">Replaces informal notice-board follow-ups with instant mobile & kiosk alerts.</p>
+            <form onsubmit="publishAnnouncement(event)" class="space-y-3">
+              <input id="ann-title" type="text" required placeholder="Announcement Headline..." class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-plum-850 px-3.5 py-2.5 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" />
+              <textarea id="ann-body" rows="4" required placeholder="Details for Durgapur Unit-III staff..." class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-plum-850 px-3.5 py-2.5 text-xs text-slate-800 dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500"></textarea>
+              <button type="submit" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow transition cursor-pointer">
+                Publish to All Shifts
+              </button>
+            </form>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // PERSONA 2: PLANT ADMINISTRATOR / SUPERVISOR (GM-E&I VIEW)
+    // -------------------------------------------------------------------------
+    function renderAdminOverview() {
+      return `
+        <div class="rounded-3xl p-6 sm:p-7 bg-gradient-to-r from-plum-900 via-blue-900 to-indigo-800 text-white shadow-blue-glow">
+          <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div>
+              <span class="inline-block px-3 py-1 rounded-full bg-white/15 text-xs font-bold uppercase tracking-wider mb-2">Plant Operations & Telemetry • GM-E&I</span>
+              <h1 class="text-2xl sm:text-3xl font-extrabold">Unit-III Durgapur Plant HR Telemetry</h1>
+              <p class="text-blue-100 text-xs sm:text-sm mt-1 max-w-2xl">
+                Dedicated visibility into shift-change peak response times, SAP integration reconciliation, and plant-floor attendance without slow loading screens.
+              </p>
+            </div>
+            <button onclick="simulateShiftSurge()" class="px-4 py-2.5 rounded-xl bg-white text-blue-700 font-bold text-xs shadow hover:bg-blue-50 transition cursor-pointer shrink-0">
+              Simulate 2:00 PM Shift Surge
+            </button>
+          </div>
+        </div>
+
+        <!-- Peak-Time Load & Response SVG Chart (Solves Q7 & Q24) -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h2 class="card-title text-lg font-bold text-slate-900 dark:text-white">Peak-Usage Response Latency (24-Hr Shift Cycle)</h2>
+                <p class="text-xs text-slate-500 dark:text-blue-200/70">Before (Legacy SAP GUI spikes > 4,200ms) vs. BalajiPulse Edge-Cached (< 65ms)</p>
+              </div>
+              <div class="flex items-center gap-3 text-xs font-semibold">
+                <span class="flex items-center gap-1.5 text-blue-600 dark:text-blue-400"><span class="w-2.5 h-2.5 rounded-full bg-blue-500"></span> BalajiPulse (ms)</span>
+                <span class="flex items-center gap-1.5 text-slate-400"><span class="w-2.5 h-2.5 rounded-full bg-slate-300 dark:bg-slate-600"></span> Legacy Bottleneck</span>
+              </div>
+            </div>
+
+            <!-- Responsive Inline SVG Telemetry Chart -->
+            <div class="w-full overflow-hidden rounded-2xl bg-blue-50/50 dark:bg-plum-850/60 p-4 border border-blue-100 dark:border-blue-900/40">
+              <svg viewBox="0 0 600 180" class="w-full h-44">
+                <!-- Grid Lines -->
+                <line x1="40" y1="30" x2="580" y2="30" stroke="currentColor" class="text-blue-200/60 dark:text-blue-900/40" stroke-dasharray="4"/>
+                <line x1="40" y1="85" x2="580" y2="85" stroke="currentColor" class="text-blue-200/60 dark:text-blue-900/40" stroke-dasharray="4"/>
+                <line x1="40" y1="140" x2="580" y2="140" stroke="currentColor" class="text-blue-200/60 dark:text-blue-900/40"/>
+
+                <!-- Legacy SAP Spikes at 6AM, 2PM, 10PM -->
+                <polyline fill="none" stroke="#94a3b8" stroke-width="2" stroke-dasharray="5,5"
+                  points="50,125 130,35 220,120 320,25 420,118 510,32 570,115" />
+
+                <!-- BalajiPulse Flat Low-Latency Curve -->
+                <polyline fill="none" stroke="#2563eb" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"
+                  points="50,132 130,124 220,130 320,121 420,129 510,123 570,131" />
+
+                <!-- Shift Peak Markers -->
+                <circle cx="130" cy="124" r="5" fill="#2563eb"/>
+                <circle cx="320" cy="121" r="5" fill="#2563eb"/>
+                <circle cx="510" cy="123" r="5" fill="#2563eb"/>
+
+                <text x="105" y="162" class="text-[10px] fill-slate-500 font-semibold">06:00 (Shift A)</text>
+                <text x="295" y="162" class="text-[10px] fill-blue-600 font-bold">14:00 (Shift B Peak)</text>
+                <text x="485" y="162" class="text-[10px] fill-slate-500 font-semibold">22:00 (Shift C)</text>
+              </svg>
+            </div>
+          </div>
+
+          <!-- Quick Plant Governance Summary -->
+          <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft flex flex-col justify-between space-y-4">
+            <div>
+              <h2 class="card-title text-lg font-bold text-slate-900 dark:text-white">Section 4 Audit Status</h2>
+              <p class="text-xs text-slate-500 dark:text-blue-200/70 mt-1">Continuous verification across SAP interfaces</p>
+              <div class="mt-4 space-y-3 text-xs">
+                <div class="p-3 rounded-2xl bg-blue-50/70 dark:bg-plum-850 flex items-center justify-between">
+                  <span class="font-semibold">Failed Gate Transactions</span>
+                  <span class="font-mono font-bold text-emerald-600 dark:text-emerald-400">0 (0.00%)</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50/70 dark:bg-plum-850 flex items-center justify-between">
+                  <span class="font-semibold">Duplicate Entries Flagged</span>
+                  <span class="font-mono font-bold text-amber-600 dark:text-amber-400">2 Auto-Quarantined</span>
+                </div>
+                <div class="p-3 rounded-2xl bg-blue-50/70 dark:bg-plum-850 flex items-center justify-between">
+                  <span class="font-semibold">Role-Based Access Audit</span>
+                  <span class="font-mono font-bold text-blue-600 dark:text-blue-400">ISO-27001 Active</span>
+                </div>
+              </div>
+            </div>
+            <button onclick="switchTab('admin-sap')" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow transition cursor-pointer">
+              Inspect SAP Reconciliation Logs
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminApprovals() {
+      return `
+        <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Plant Supervisor Overtime & Shift Approvals</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-blue-200/70">Bulk-approve verified kiln & rolling-mill overtime blocks in one click</p>
+            </div>
+            <button onclick="showToast('All 5 verified Shift-B overtime entries approved and pushed to SAP Payroll!', 'success')" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow cursor-pointer">
+              Approve All Verified (5)
+            </button>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            ${[
+              { unit: 'TMT Bars Rolling Mill', sup: 'S. Chakraborty', workers: 14, hrs: '28 hrs OT', reason: 'Billet reheating furnace changeover' },
+              { unit: 'Sponge Iron Kiln-2', sup: 'R. K. Mishra', workers: 9, hrs: '18 hrs OT', reason: 'Conveyor belt preventive maintenance' },
+            ].map(item => `
+              <div class="p-4 rounded-2xl border border-blue-200/80 dark:border-blue-800/40 bg-blue-50/40 dark:bg-plum-850/60 space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-sm text-slate-900 dark:text-white">${item.unit}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-blue-100 text-blue-700 dark:bg-blue-950 dark:text-blue-300">${item.hrs}</span>
+                </div>
+                <p class="text-xs text-slate-600 dark:text-blue-100/80">Supervisor: <strong>${item.sup}</strong> • ${item.workers} Technicians</p>
+                <p class="text-xs text-slate-500 dark:text-blue-200/70">Reason: ${item.reason}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminSAP() {
+      return `
+        <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Section 4 Integration & Data Quality Monitor</span>
+              <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">SAP Connected Interfaces & Reconciliation</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-blue-200/70">Automated detection of duplicate or incomplete records across plant subsystems</p>
+            </div>
+            <button onclick="cleanDuplicates()" class="px-4 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow cursor-pointer">
+              Auto-Merge Flagged Duplicates
+            </button>
+          </div>
+
+          <div class="overflow-x-auto">
+            <table class="w-full text-left border-collapse">
+              <thead>
+                <tr class="border-b border-blue-100 dark:border-blue-900/50 text-[11px] font-bold uppercase tracking-wider text-slate-400 dark:text-blue-300/60">
+                  <th class="pb-3">Connected Interface</th>
+                  <th class="pb-3">Last Sync</th>
+                  <th class="pb-3">Volume</th>
+                  <th class="pb-3 text-right">Data Quality Status</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-blue-100/70 dark:divide-blue-900/40 text-xs sm:text-sm">
+                ${state.sapLogs.map(log => `
+                  <tr>
+                    <td class="py-3.5 font-bold text-slate-800 dark:text-white">${log.interface}</td>
+                    <td class="py-3.5 text-slate-500 dark:text-blue-200/70">${log.lastSync}</td>
+                    <td class="py-3.5 font-mono text-xs">${log.records}</td>
+                    <td class="py-3.5 text-right">
+                      <span class="px-2.5 py-1 rounded-full text-xs font-bold ${log.duplicates === 0 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300'}">
+                        ${log.status}
+                      </span>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderAdminSecurity() {
+      return `
+        <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-5">
+          <div>
+            <span class="text-xs font-bold uppercase tracking-wider text-blue-600 dark:text-blue-400">Q22 & Section 4 Governance</span>
+            <h1 class="text-2xl font-extrabold text-slate-900 dark:text-white">Employee Data Protection & Access Governance</h1>
+            <p class="text-xs sm:text-sm text-slate-500 dark:text-blue-200/70">Role-based access control (RBAC), immutable audit logs, and plain-language employee privacy commitment.</p>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 rounded-2xl bg-blue-50/60 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40 space-y-1.5">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Role-Based Access Matrix</h3>
+              <p class="text-slate-600 dark:text-blue-100/80">• <strong>Shop-Floor Employees:</strong> Own payslips, own attendance & tickets only.</p>
+              <p class="text-slate-600 dark:text-blue-100/80">• <strong>Plant Supervisors:</strong> Shift roster & overtime for assigned division only.</p>
+              <p class="text-slate-600 dark:text-blue-100/80">• <strong>HR & Payroll Admins:</strong> Full statutory audit logging on every salary view.</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-blue-50/60 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40 space-y-1.5">
+              <h3 class="font-bold text-sm text-slate-900 dark:text-white">Plain-Language Privacy Notice</h3>
+              <p class="text-slate-600 dark:text-blue-100/80">
+                Your Aadhaar, UAN, bank account, and biometric punch logs at Jai Balaji Group are encrypted at rest and used strictly for salary, PF/ESIC compliance, and plant safety.
+              </p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // -------------------------------------------------------------------------
+    // PERSONA 3: EMPLOYEE (SHOP-FLOOR & OFFICE — HIGH ACCESSIBILITY Q23 FIX)
+    // -------------------------------------------------------------------------
+    function renderEmployeeHome() {
+      return `
+        <!-- High-Clarity Multilingual Shop-Floor Welcome Card -->
+        <div class="rounded-3xl p-6 sm:p-7 bg-gradient-to-br from-blue-600 via-indigo-600 to-blue-700 text-white shadow-blue-glow">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-2">
+                <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">Employee Self-Service</span>
+                <span class="px-2.5 py-1 rounded-full bg-emerald-400/20 text-emerald-100 text-xs font-semibold">✓ Biometric In: 13:54</span>
+              </div>
+              <h1 class="text-2xl sm:text-3xl font-extrabold">${t('welcomeEmp')}</h1>
+              <p class="text-blue-100 text-xs sm:text-sm mt-1">${t('empSub')}</p>
+            </div>
+
+            <!-- Language Switcher inside Employee View for Easy Access -->
+            <div class="flex items-center gap-1.5 bg-black/20 p-1.5 rounded-2xl self-start">
+              <button onclick="setLanguage('en')" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${state.lang === 'en' ? 'bg-white text-blue-700' : 'text-white'}">English</button>
+              <button onclick="setLanguage('hi')" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${state.lang === 'hi' ? 'bg-white text-blue-700' : 'text-white'}">हिन्दी</button>
+              <button onclick="setLanguage('bn')" class="px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer ${state.lang === 'bn' ? 'bg-white text-blue-700' : 'text-white'}">বাংলা</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Large High-Contrast 1-Tap Action Cards (Designed for Non-IT-Confident Staff Q23) -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+          <button onclick="switchTab('emp-leaves')" class="p-6 rounded-3xl bg-white dark:bg-plum-900 border-2 border-blue-200 dark:border-blue-800/60 hover:border-blue-500 text-left shadow-card-soft transition-all group cursor-pointer">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+              ${getIcon('calendar', 'w-6 h-6')}
+            </div>
+            <h2 class="card-title text-lg font-extrabold text-slate-900 dark:text-white">${t('applyLeave')}</h2>
+            <p class="text-xs text-slate-500 dark:text-blue-200/70 mt-1">14.5 Days Available • Instant Supervisor Routing</p>
+          </button>
+
+          <button onclick="switchTab('emp-payslips')" class="p-6 rounded-3xl bg-white dark:bg-plum-900 border-2 border-blue-200 dark:border-blue-800/60 hover:border-blue-500 text-left shadow-card-soft transition-all group cursor-pointer">
+            <div class="w-12 h-12 rounded-2xl bg-indigo-100 dark:bg-blue-950 text-indigo-600 dark:text-indigo-400 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+              ${getIcon('document', 'w-6 h-6')}
+            </div>
+            <h2 class="card-title text-lg font-extrabold text-slate-900 dark:text-white">${t('downloadPayslip')}</h2>
+            <p class="text-xs text-slate-500 dark:text-blue-200/70 mt-1">November 2026 Verified Slip & PF Passbook</p>
+          </button>
+
+          <button onclick="switchTab('emp-queries')" class="p-6 rounded-3xl bg-white dark:bg-plum-900 border-2 border-blue-200 dark:border-blue-800/60 hover:border-blue-500 text-left shadow-card-soft transition-all group cursor-pointer">
+            <div class="w-12 h-12 rounded-2xl bg-blue-100 dark:bg-blue-950 text-blue-600 dark:text-blue-400 flex items-center justify-center mb-4 group-hover:scale-105 transition">
+              ${getIcon('chat', 'w-6 h-6')}
+            </div>
+            <h2 class="card-title text-lg font-extrabold text-slate-900 dark:text-white">${t('raiseQuery')}</h2>
+            <p class="text-xs text-slate-500 dark:text-blue-200/70 mt-1">Track live ticket status — no running to HR office</p>
+          </button>
+        </div>
+
+        <!-- Shift Roster & Latest Plant Notice -->
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft">
+            <h3 class="card-title text-lg font-bold text-slate-900 dark:text-white mb-3">${t('shiftSchedule')}</h3>
+            <div class="grid grid-cols-3 gap-2.5 text-center text-xs">
+              <div class="p-3 rounded-2xl bg-blue-600 text-white font-bold">
+                <span>TODAY (MON)</span>
+                <p class="text-base mt-1">Shift B</p>
+                <span class="text-[11px] opacity-90">14:00 – 22:00</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-blue-50 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40">
+                <span class="font-bold text-slate-500 dark:text-blue-300">TUE</span>
+                <p class="text-base font-extrabold text-slate-900 dark:text-white mt-1">Shift B</p>
+                <span class="text-[11px] text-slate-500">14:00 – 22:00</span>
+              </div>
+              <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/40">
+                <span class="font-bold text-emerald-700 dark:text-emerald-300">WED</span>
+                <p class="text-base font-extrabold text-emerald-800 dark:text-emerald-200 mt-1">Weekly Off</p>
+                <span class="text-[11px] text-emerald-600">Paid Rest</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft">
+            <h3 class="card-title text-lg font-bold text-slate-900 dark:text-white mb-3">Latest Unit-III Announcements</h3>
+            <div class="space-y-2.5">
+              ${state.announcements.map(a => `
+                <div class="p-3.5 rounded-2xl bg-blue-50/60 dark:bg-plum-850 border border-blue-200/60 dark:border-blue-800/40">
+                  <div class="flex items-center justify-between text-xs mb-1">
+                    <span class="font-bold text-blue-600 dark:text-blue-400">${a.tag}</span>
+                    <span class="text-slate-400">${a.date}</span>
+                  </div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">${a.title}</p>
+                  <p class="text-xs text-slate-600 dark:text-blue-100/80 mt-1">${a.body}</p>
+                </div>
+              `).join('')}
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmployeeLeaves() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft">
+            <h2 class="card-title text-xl font-extrabold text-slate-900 dark:text-white mb-1">${t('applyLeave')}</h2>
+            <p class="text-xs text-slate-500 dark:text-blue-200/70 mb-4">Simple 1-step form — automatically checks shift reliever availability.</p>
+            <form onsubmit="submitEmployeeLeave(event)" class="space-y-3.5">
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-blue-100 mb-1">Leave Type</label>
+                <select id="emp-leave-type" class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-plum-850 px-3.5 py-2.5 text-sm font-semibold text-slate-800 dark:text-white">
+                  <option value="Casual Leave">Casual Leave (CL — 5.5 left)</option>
+                  <option value="Earned Leave">Earned Leave (EL — 9.0 left)</option>
+                  <option value="Sick Leave">Sick Leave (SL — 4.0 left)</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-slate-700 dark:text-blue-100 mb-1">Date Range</label>
+                <input id="emp-leave-dates" type="text" required value="26 Dec – 27 Dec 2026" class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-plum-850 px-3.5 py-2.5 text-sm text-slate-800 dark:text-white" />
+              </div>
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-sm shadow-blue-glow transition cursor-pointer">
+                Submit Leave Application
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-3">
+            <h2 class="card-title text-xl font-extrabold text-slate-900 dark:text-white">My Leave History & Live Status</h2>
+            ${state.leaveRequests.map(lr => `
+              <div class="p-4 rounded-2xl bg-blue-50/50 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40 flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-bold text-sm text-slate-900 dark:text-white">${lr.type} (${lr.days} Days)</p>
+                  <p class="text-xs text-slate-500 dark:text-blue-200/70">${lr.dates} • Ref #${lr.id}</p>
+                </div>
+                <span class="px-3 py-1 rounded-full text-xs font-bold ${lr.status === 'Approved' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}">${lr.status}</span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmployeePayslips() {
+      return `
+        <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-5">
+          <div class="flex flex-wrap items-center justify-between gap-3">
+            <div>
+              <h1 class="card-title text-2xl font-extrabold text-slate-900 dark:text-white">${t('downloadPayslip')}</h1>
+              <p class="text-xs sm:text-sm text-slate-500 dark:text-blue-200/70">Cached locally for instant opening even during peak payroll cut-off days</p>
+            </div>
+            <button onclick="showToast('Verified November 2026 Payslip PDF downloaded!', 'success')" class="px-5 py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow cursor-pointer">
+              Download Nov 2026 PDF
+            </button>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+            <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40">
+              <span class="text-xs text-slate-500 dark:text-blue-200/70">Basic + DA + Rolling Mill Allowance</span>
+              <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">₹ 34,850</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-blue-50/70 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40">
+              <span class="text-xs text-slate-500 dark:text-blue-200/70">EPF + ESIC Contribution</span>
+              <p class="text-2xl font-extrabold text-slate-900 dark:text-white mt-1">₹ 3,620</p>
+            </div>
+            <div class="p-4 rounded-2xl bg-gradient-to-br from-blue-600 to-indigo-600 text-white">
+              <span class="text-xs text-blue-100">${t('netPay')}</span>
+              <p class="text-2xl font-extrabold mt-1">₹ 31,230</p>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderEmployeeQueries() {
+      return `
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft">
+            <h2 class="card-title text-lg font-extrabold text-slate-900 dark:text-white mb-1">${t('raiseQuery')}</h2>
+            <p class="text-xs text-slate-500 dark:text-blue-200/70 mb-4">Track your request step-by-step without visiting the admin building.</p>
+            <form onsubmit="submitEmployeeQuery(event)" class="space-y-3">
+              <select id="emp-q-cat" class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-plum-850 px-3.5 py-2.5 text-xs font-semibold text-slate-800 dark:text-white">
+                <option value="Payroll / Overtime Discrepancy">Overtime / Payslip Question</option>
+                <option value="Biometric Gate / Shift Roster">Gate Punch / Shift Timing</option>
+                <option value="Safety / Welfare & Benefits">Medical / Safety Gear / PF</option>
+              </select>
+              <textarea id="emp-q-text" rows="3" required placeholder="Write your message in English, हिन्दी, or বাংলা..." class="w-full rounded-xl border border-blue-200 dark:border-blue-800 bg-blue-50/40 dark:bg-plum-850 px-3.5 py-2.5 text-xs text-slate-800 dark:text-white"></textarea>
+              <button type="submit" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold text-xs shadow-blue-glow cursor-pointer">
+                Send to HR Desk
+              </button>
+            </form>
+          </div>
+
+          <div class="lg:col-span-2 rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-6 shadow-card-soft space-y-3">
+            <h2 class="card-title text-lg font-extrabold text-slate-900 dark:text-white">Live Query Status Tracker (Q15 Fix)</h2>
+            ${state.tickets.map(tk => `
+              <div class="p-4 rounded-2xl bg-blue-50/50 dark:bg-plum-850 border border-blue-200/70 dark:border-blue-800/40 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="font-mono text-xs font-bold text-blue-600 dark:text-blue-400">${tk.id} • ${tk.date}</span>
+                  <span class="px-2.5 py-0.5 rounded-full text-xs font-bold ${tk.status === 'Resolved' ? 'bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300' : 'bg-amber-100 text-amber-700 dark:bg-amber-950 dark:text-amber-300'}">${tk.status}</span>
+                </div>
+                <p class="font-bold text-sm text-slate-900 dark:text-white">${tk.subject}</p>
+                <p class="text-xs text-slate-600 dark:text-blue-100/80"><strong>HR Response:</strong> ${tk.reply}</p>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 5. UI COMPONENT HELPERS & INTERACTIVE ACTIONS
+    // =========================================================================
+    function kpiCard(label, value, sub1, sub2, tone) {
+      return `
+        <div class="rounded-3xl bg-white dark:bg-plum-900 border border-blue-200/80 dark:border-blue-900/40 p-5 shadow-card-soft hover:border-blue-400 transition">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-400 dark:text-blue-300/60">${label}</span>
+          <p class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1.5">${value}</p>
+          <p class="text-xs font-semibold text-blue-600 dark:text-blue-400 mt-1">${sub1}</p>
+          <p class="text-[11px] text-slate-500 dark:text-blue-200/60 mt-0.5">${sub2}</p>
+        </div>
+      `;
+    }
+
+    function approveLeave(id) {
+      const item = state.leaveRequests.find(l => l.id === id);
+      if (item) {
+        item.status = 'Approved';
+        renderMain();
+        showToast(`Leave ${id} approved & synced to SAP PA2001!`, 'success');
+      }
+    }
+
+    function resolveTicket(id) {
+      const tk = state.tickets.find(t => t.id === id);
+      if (tk) {
+        tk.status = 'Resolved';
+        tk.reply = 'Resolved by HR Operations and updated in SAP payroll master.';
+        updateChrome();
+        renderMain();
+        showToast(`Ticket ${id} marked Resolved — employee notified via SMS/App!`, 'success');
+      }
+    }
+
+    function publishAnnouncement(e) {
+      e.preventDefault();
+      const title = document.getElementById('ann-title').value.trim();
+      const body = document.getElementById('ann-body').value.trim();
+      if (!title || !body) return;
+      state.announcements.unshift({
+        id: 'ANN-' + (state.announcements.length + 1),
+        title,
+        tag: 'Plant Notice',
+        date: 'Just Now',
+        body
+      });
+      e.target.reset();
+      showToast('Announcement broadcasted to all Unit-III shifts & mobile apps!', 'success');
+    }
+
+    function submitQuickTicket(e) {
+      e.preventDefault();
+      const category = document.getElementById('help-category').value;
+      const desc = document.getElementById('help-desc').value.trim();
+      if (!desc) return;
+      const newId = 'TCK-' + (416 + state.tickets.length);
+      state.tickets.unshift({
+        id: newId,
+        emp: state.personas[state.persona].name,
+        dept: 'Unit-III Durgapur',
+        category,
+        subject: desc,
+        date: 'Just Now',
+        status: 'Submitted',
+        reply: 'Ticket logged in HR Connect queue; SLA timer started (4h max).'
+      });
+      e.target.reset();
+      closeHelpDrawer();
+      updateChrome();
+      renderMain();
+      showToast(`Ticket ${newId} raised! Track live status in HR Connect.`, 'success');
+    }
+
+    function submitEmployeeLeave(e) {
+      e.preventDefault();
+      const type = document.getElementById('emp-leave-type').value;
+      const dates = document.getElementById('emp-leave-dates').value;
+      const newId = 'LV-' + (912 + state.leaveRequests.length);
+      state.leaveRequests.unshift({
+        id: newId,
+        emp: 'Rajesh Mondal (JB-3084)',
+        dept: 'TMT Bars',
+        type,
+        dates,
+        days: 2,
+        status: 'Pending'
+      });
+      renderMain();
+      showToast(`Leave ${newId} submitted! Routed to TMT Bars Shift Supervisor.`, 'success');
+    }
+
+    function submitEmployeeQuery(e) {
+      e.preventDefault();
+      const category = document.getElementById('emp-q-cat').value;
+      const text = document.getElementById('emp-q-text').value.trim();
+      if (!text) return;
+      const newId = 'TCK-' + (416 + state.tickets.length);
+      state.tickets.unshift({
+        id: newId,
+        emp: 'Rajesh Mondal (JB-3084)',
+        dept: 'TMT Bars',
+        category,
+        subject: text,
+        date: 'Just Now',
+        status: 'Submitted',
+        reply: 'Received by Durgapur HR Desk. You will be notified upon update.'
+      });
+      e.target.reset();
+      renderMain();
+      showToast(`Query ${newId} sent to HR Desk!`, 'success');
+    }
+
+    function cleanDuplicates() {
+      state.sapLogs.forEach(l => {
+        l.duplicates = 0;
+        l.status = 'Healthy';
+      });
+      renderMain();
+      showToast('2 duplicate contractor records merged cleanly in SAP!', 'success');
+    }
+
+    // Peak-Load Shift-Change Surge Simulation (Demonstrates Q7 & Q24 Fix)
+    function simulateShiftSurge() {
+      const latEl = document.getElementById('live-latency');
+      const qEl = document.getElementById('queued-count');
+      latEl.textContent = '54ms (Edge Buffered)';
+      qEl.textContent = '340 Punches Batching...';
+      showToast('Simulating 1,500 concurrent Shift-B gate punches — Edge Queue buffering active, UI remains 100% responsive!', 'info');
+      setTimeout(() => {
+        latEl.textContent = '41ms';
+        qEl.textContent = '0 Pending (Synced)';
+        showToast('All 340 Shift-B punches synced to SAP with 0 crashes or timeouts!', 'success');
+      }, 2200);
+    }
+
+    // Accessibility, Language & Theme Controls
+    function setLanguage(lang) {
+      state.lang = lang;
+      ['en', 'hi', 'bn'].forEach(code => {
+        const btn = document.getElementById(`lang-${code}`);
+        if (!btn) return;
+        btn.className = code === lang
+          ? 'px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer bg-blue-600 text-white'
+          : 'px-2.5 py-1.5 rounded-lg transition-colors cursor-pointer text-slate-600 dark:text-blue-200';
+      });
+      updateChrome();
+      renderMain();
+    }
+
+    function toggleSimpleMode() {
+      state.simpleMode = !state.simpleMode;
+      document.body.classList.toggle('simple-mode-active', state.simpleMode);
+      document.getElementById('simple-mode-label').textContent = state.simpleMode ? 'Simple View: ON' : 'Simple View: OFF';
+      showToast(state.simpleMode ? 'Simple High-Contrast View enabled for easy shop-floor use (Q23 Fix)' : 'Standard Executive View restored', 'info');
+    }
+
+    function toggleTheme() {
+      state.darkMode = !state.darkMode;
+      document.documentElement.classList.toggle('dark', state.darkMode);
+    }
+
+    function toggleMobileSidebar(open) {
+      const sb = document.getElementById('sidebar');
+      const bd = document.getElementById('sidebar-backdrop');
+      if (open) {
+        sb.classList.remove('-translate-x-full');
+        bd.classList.remove('hidden');
+      } else {
+        sb.classList.add('-translate-x-full');
+        bd.classList.add('hidden');
+      }
+    }
+
+    function openHelpDrawer() {
+      document.getElementById('help-drawer').classList.remove('translate-x-full');
+      document.getElementById('help-drawer-backdrop').classList.remove('hidden');
+    }
+
+    function closeHelpDrawer() {
+      document.getElementById('help-drawer').classList.add('translate-x-full');
+      document.getElementById('help-drawer-backdrop').classList.add('hidden');
+    }
+
+    function openAuditModal() {
+      const m = document.getElementById('audit-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+    }
+
+    function closeAuditModal() {
+      const m = document.getElementById('audit-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const bg = type === 'success'
+        ? 'bg-slate-900 dark:bg-blue-950 border-blue-500 text-white'
+        : 'bg-white dark:bg-plum-900 border-blue-400 text-slate-900 dark:text-white';
+      toast.className = `pointer-events-auto p-3.5 rounded-2xl border-l-4 shadow-xl text-xs font-semibold flex items-center justify-between gap-3 transition-all ${bg}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        setTimeout(() => toast.remove(), 300);
+      }, 3400);
+    }
+
+
+    // =========================================================================
+    // LOGIN, REGISTRATION & ONBOARDING
+    // =========================================================================
+    const auth = { step:'login', role:'employee', id:'', name:'', err:'', onb:0, onboarded:false, consent:false, unit:'Unit-III, Durgapur', shift:'Shift B (14:00 – 22:00)' };
+    const IN = 'w-full min-h-[48px] rounded-xl border border-blue-200 bg-white px-4 py-3 text-sm text-slate-800 focus:outline-none focus:ring-2 focus:ring-blue-500';
+    const BTN = 'w-full min-h-[48px] rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-semibold text-sm shadow-rose-glow cursor-pointer disabled:opacity-50';
+    const roleNames = { employee:'Employee', hr:'HR Operations', admin:'Admin / IT' };
+    const gv = id => (document.getElementById(id) || {}).value || '';
+    const errBox = () => auth.err ? `<p role="alert" class="rounded-lg bg-red-50 border border-red-200 text-red-700 text-xs font-medium px-3 py-2">${auth.err}</p>` : '';
+    const lbl = (t, id, inner) => `<label for="${id}" class="block text-xs font-semibold text-slate-600 mb-1">${t}</label>${inner}`;
+    const authGo = (step, extra) => { Object.assign(auth, { step, err:'' }, extra || {}); renderAuth(); };
+
+    function renderAuth() {
+      const root = document.getElementById('auth-root');
+      let card = '';
+      if (auth.step === 'login') {
+        card = `<h2 class="text-2xl font-bold text-slate-900">Sign in</h2><p class="text-sm text-slate-500 mb-4">Use your Employee ID and password.</p>
+        <div class="grid grid-cols-3 gap-1 p-1 rounded-xl bg-blue-100 mb-4">${Object.keys(roleNames).map(r => `<button onclick="auth.role='${r}';renderAuth()" class="min-h-[44px] rounded-lg text-xs font-bold cursor-pointer ${auth.role===r?'bg-white text-blue-700 shadow':'text-blue-900/70'}">${roleNames[r]}</button>`).join('')}</div>
+        <div class="space-y-3">${lbl('Employee ID','a-id',`<input id="a-id" class="${IN}" placeholder="e.g. JB-3084" value="${auth.id}" autocomplete="username">`)}
+        ${lbl('Password','a-pw',`<div class="relative"><input id="a-pw" type="password" class="${IN} pr-16" autocomplete="current-password"><button type="button" onclick="const p=document.getElementById('a-pw');p.type=p.type==='password'?'text':'password'" class="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-blue-700 cursor-pointer">Show</button></div>`)}
+        ${errBox()}<button onclick="authLogin()" class="${BTN}">Continue</button></div>
+        <p class="text-xs text-slate-500 mt-4">New employee? <button onclick="authGo('register')" class="font-bold text-blue-700 cursor-pointer">Register with invite code</button></p>
+        <p class="mt-4 rounded-lg bg-blue-50 border border-blue-200 text-[11px] text-blue-900 px-3 py-2">Demo: any Employee ID, password of 4+ characters, then OTP <b class="font-mono">123456</b>. Invite code: <b class="font-mono">JB-2026</b>.</p>`;
+      } else if (auth.step === 'otp') {
+        card = `<h2 class="text-2xl font-bold text-slate-900">Verify it's you</h2><p class="text-sm text-slate-500 mb-4">Enter the 6-digit OTP sent to your registered mobile ending 4821.</p>
+        <div class="space-y-3"><input id="a-otp" inputmode="numeric" maxlength="6" aria-label="OTP" class="${IN} text-center text-xl tracking-[0.5em] font-mono" placeholder="••••••">${errBox()}
+        <button onclick="authOtp()" class="${BTN}">Verify and sign in</button>
+        <button onclick="authGo('login')" class="w-full text-xs font-semibold text-blue-700 cursor-pointer min-h-[44px]">Back</button></div>`;
+      } else if (auth.step === 'register') {
+        card = `<h2 class="text-2xl font-bold text-slate-900">Create your account</h2><p class="text-sm text-slate-500 mb-4">Use the invite code shared by your HR team.</p>
+        <div class="space-y-3">${lbl('Invite code','r-code',`<input id="r-code" class="${IN}" placeholder="JB-2026">`)}${lbl('Full name','r-name',`<input id="r-name" class="${IN}" value="${auth.name}">`)}${lbl('Employee ID','r-id',`<input id="r-id" class="${IN}" placeholder="e.g. JB-3084" value="${auth.id}">`)}${lbl('Create password (min 8 characters)','r-pw',`<input id="r-pw" type="password" class="${IN}" autocomplete="new-password">`)}
+        ${errBox()}<button onclick="authRegister()" class="${BTN}">Register and continue</button>
+        <button onclick="authGo('login')" class="w-full text-xs font-semibold text-blue-700 cursor-pointer min-h-[44px]">Already registered? Sign in</button></div>`;
+      } else {
+        const steps = ['Welcome','Profile','Preferences','Security'];
+        const bar = `<div class="flex gap-1.5 mb-1">${steps.map((_, i) => `<div class="h-1.5 flex-1 rounded-full ${i<=auth.onb?'bg-blue-600':'bg-blue-100'}"></div>`).join('')}</div><p class="text-[11px] font-semibold text-blue-700 mb-4">Step ${auth.onb+1} of 4 · ${steps[auth.onb]}</p>`;
+        let body = '';
+        if (auth.onb === 0) body = `<h2 class="text-2xl font-bold text-slate-900">Welcome${auth.name?', '+auth.name.split(' ')[0]:''}</h2><p class="text-sm text-slate-500 mb-3">A quick set-up as ${roleNames[auth.role]}. It takes under a minute.</p><ul class="space-y-2 text-sm text-slate-700"><li>• Apply for leave and get payslips in one tap</li><li>• Track every HR query from Open to Resolved</li><li>• Live system status, so you know when the system is busy</li><li>• Help and task guides on every screen</li></ul>`;
+        if (auth.onb === 1) body = `<h2 class="text-xl font-bold text-slate-900 mb-3">Confirm your details</h2><div class="space-y-3">${lbl('Name','o-name',`<input id="o-name" class="${IN}" value="${auth.name||state.personas[auth.role].name}">`)}${lbl('Plant / unit','o-unit',`<select id="o-unit" class="${IN}">${['Unit-III, Durgapur','Unit-II, Durgapur','Head Office, Kolkata'].map(u=>`<option ${u===auth.unit?'selected':''}>${u}</option>`).join('')}</select>`)}${lbl('Shift','o-shift',`<select id="o-shift" class="${IN}">${['Shift A (06:00 – 14:00)','Shift B (14:00 – 22:00)','Shift C (22:00 – 06:00)','General (09:00 – 18:00)'].map(u=>`<option ${u===auth.shift?'selected':''}>${u}</option>`).join('')}</select>`)}</div>`;
+        if (auth.onb === 2) body = `<h2 class="text-xl font-bold text-slate-900 mb-3">Make it comfortable</h2><p class="text-xs font-semibold text-slate-600 mb-1">Language</p><div class="grid grid-cols-3 gap-2 mb-3">${[['en','English'],['hi','हिन्दी'],['bn','বাংলা']].map(([k,n])=>`<button onclick="setLanguage('${k}');renderAuth()" class="min-h-[48px] rounded-xl border-2 text-sm font-semibold cursor-pointer ${state.lang===k?'border-blue-600 bg-blue-50 text-blue-700':'border-blue-100 text-slate-600'}">${n}</button>`).join('')}</div>
+          <button onclick="toggleSimpleMode();renderAuth()" class="w-full min-h-[48px] mb-2 flex justify-between items-center px-4 rounded-xl border-2 text-sm font-semibold cursor-pointer ${state.simpleMode?'border-blue-600 bg-blue-50 text-blue-700':'border-blue-100 text-slate-600'}"><span>Simple Mode (bigger buttons)</span><span>${state.simpleMode?'On':'Off'}</span></button>
+          <button onclick="toggleTheme();renderAuth()" class="w-full min-h-[48px] flex justify-between items-center px-4 rounded-xl border-2 text-sm font-semibold cursor-pointer ${state.darkMode?'border-blue-600 bg-blue-50 text-blue-700':'border-blue-100 text-slate-600'}"><span>Dark mode</span><span>${state.darkMode?'On':'Off'}</span></button>`;
+        if (auth.onb === 3) body = `<h2 class="text-xl font-bold text-slate-900 mb-1">Your data is protected</h2><p class="text-sm text-slate-500 mb-3">Role-based access, OTP sign-in and audit logs protect your payroll and personal records.</p>
+          <label class="flex gap-3 items-start text-sm text-slate-700 p-3 rounded-xl bg-blue-50 border border-blue-200 cursor-pointer"><input type="checkbox" id="o-consent" ${auth.consent?'checked':''} onchange="auth.consent=this.checked;document.getElementById('o-fin').disabled=!this.checked" class="mt-1 w-5 h-5 accent-blue-600"><span>I have read the privacy notice and agree to how my HR data is used.</span></label>`;
+        const last = auth.onb === 3;
+        body += `<div class="flex gap-2 mt-5">${auth.onb>0?`<button onclick="onbStep(-1)" class="min-h-[48px] px-5 rounded-xl border border-blue-200 text-blue-700 font-semibold text-sm cursor-pointer">Back</button>`:''}<button id="${last?'o-fin':'o-next'}" onclick="onbStep(1)" ${last&&!auth.consent?'disabled':''} class="${BTN}">${last?'Finish and open app':'Next'}</button></div>${last?'':`<button onclick="authEnter()" class="w-full text-xs font-semibold text-slate-500 cursor-pointer min-h-[44px] mt-1">Skip set-up</button>`}`;
+        card = bar + body;
+      }
+      root.innerHTML = `<div class="min-h-full flex flex-col lg:flex-row items-stretch">
+        <div class="lg:w-1/2 text-white p-6 lg:p-14 flex flex-col justify-center"><div class="flex items-center gap-3 mb-4"><div class="w-11 h-11 rounded-xl bg-white/15 flex items-center justify-center font-bold">BP</div><span class="text-2xl font-bold">Balaji<span class="text-blue-300">Pulse</span> HR</span></div>
+          <h1 class="text-2xl lg:text-4xl font-bold leading-tight">One secure place for every HR task at Jai Balaji Group.</h1><p class="mt-3 text-blue-100 text-sm max-w-md">Self-service leave and payslips, tracked queries, live system status and guides in your language.</p></div>
+        <div class="lg:w-1/2 flex items-center justify-center p-4 lg:p-10"><div class="w-full max-w-md bg-white rounded-2xl shadow-2xl p-6 sm:p-8">${card}</div></div></div>`;
+      const first = root.querySelector('input:not([type=checkbox]),select'); if (first && auth.step !== 'onb') first.focus();
+    }
+    function authLogin() {
+      const id = gv('a-id').trim(), pw = gv('a-pw');
+      auth.id = id;
+      if (!id) return authGo('login', { err:'Please enter your Employee ID.' });
+      if (pw.length < 4) return authGo('login', { err:'Password must be at least 4 characters.', id });
+      authGo('otp', { id });
+    }
+    function authOtp() {
+      if (gv('a-otp').trim() !== '123456') return authGo('otp', { err:'That code is not correct. Try 123456 for this demo.' });
+      authGo(auth.onboarded ? 'login' : 'onb', { onb:0 });
+      if (auth.onboarded) authEnter();
+    }
+    function authRegister() {
+      const code = gv('r-code').trim().toUpperCase(), name = gv('r-name').trim(), id = gv('r-id').trim(), pw = gv('r-pw');
+      const bad = code !== 'JB-2026' ? 'Invite code not recognised. Use JB-2026 for this demo.' : (!name || !id) ? 'Please enter your name and Employee ID.' : pw.length < 8 ? 'Password needs at least 8 characters.' : '';
+      if (bad) return authGo('register', { err:bad, name, id });
+      authGo('onb', { name, id, role:'employee', onb:0 });
+    }
+    function onbStep(d) {
+      if (auth.onb === 1 && d > 0) { auth.name = gv('o-name').trim() || auth.name; auth.unit = gv('o-unit'); auth.shift = gv('o-shift'); }
+      if (auth.onb === 3 && d > 0) return authEnter();
+      auth.onb += d; renderAuth();
+    }
+    function authEnter() {
+      auth.onboarded = true;
+      document.getElementById('auth-root').classList.add('hidden');
+      if (auth.name) state.personas[auth.role].name = auth.name;
+      switchPersona(auth.role);
+      showToast(`Signed in as ${roleNames[auth.role]}. Welcome to BalajiPulse.`);
+    }
+    function signOut() {
+      Object.assign(auth, { step:'login', err:'', onb:0, consent:false });
+      document.getElementById('auth-root').classList.remove('hidden');
+      toggleMobileSidebar(false); renderAuth();
+    }
+    window.addEventListener('DOMContentLoaded', renderAuth);
+
+    // Initialize immediately on DOM ready
+    window.addEventListener('DOMContentLoaded', () => {
+      updateChrome();
+      renderMain();
+    });
+  </script>
+</body>
+</html>
